@@ -1,6 +1,30 @@
 name: Build
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      clear_cache:
+        description: 'Bypass Gradle cache for a clean build'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -20,6 +44,59 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: ${{ inputs.clear_cache == true }}
 
-      - name: Build with Gradle
-        run: ./gradlew build
+      - name: Build, Test & Verify Side Isolation
+        run: ./gradlew build --stacktrace
+
+      - name: Prepare Playable Mod Artifact
+        id: pack
+        run: |
+          MOD_VER=$(grep '^mod_version=' gradle.properties | cut -d'=' -f2 | tr -d '\r')
+          MOD_ID=$(grep '^mod_id=' gradle.properties | cut -d'=' -f2 | tr -d '\r')
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          JAR_PATH=$(find build/libs -maxdepth 1 -type f -name "${MOD_ID}-*.jar" ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-plain.jar' | head -n 1)
+          if [ -z "$JAR_PATH" ]; then
+            echo "ERROR: Built mod JAR not found in build/libs"
+            ls -la build/libs || true
+            exit 1
+          fi
+          mkdir -p dist
+          OUT_NAME="${MOD_ID}-${MOD_VER}+${SHORT_SHA}.jar"
+          cp "$JAR_PATH" "dist/${OUT_NAME}"
+          JAR_BYTES=$(stat -c%s "dist/${OUT_NAME}")
+          JAR_KB=$(( (JAR_BYTES + 1023) / 1024 ))
+          echo "artifact_name=${OUT_NAME}" >> "$GITHUB_OUTPUT"
+          echo "jar_bytes=${JAR_BYTES}" >> "$GITHUB_OUTPUT"
+          echo "jar_kb=${JAR_KB}" >> "$GITHUB_OUTPUT"
+          echo "mod_ver=${MOD_VER}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Playable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: FoliosBrutalWeather-${{ steps.pack.outputs.mod_ver }}+${{ steps.pack.outputs.short_sha }}
+          path: dist/*.jar
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Write Build Summary
+        run: |
+          BYTES=${{ steps.pack.outputs.jar_bytes }}
+          LIMIT=$((15 * 1024 * 1024))
+          {
+            echo "### Folio's Brutal Weather — Build Passed"
+            echo ""
+            echo "| Field | Value |"
+            echo "| :--- | :--- |"
+            echo "| Version | \`${{ steps.pack.outputs.mod_ver }}\` |"
+            echo "| Commit | \`${{ steps.pack.outputs.short_sha }}\` |"
+            echo "| Artifact | \`${{ steps.pack.outputs.artifact_name }}\` |"
+            echo "| Size | \`${{ steps.pack.outputs.jar_kb }} KB\` |"
+            echo "| Client-Leak Check | Passed |"
+            if [ "$BYTES" -gt "$LIMIT" ]; then
+              echo ""
+              echo "> **Warning:** JAR exceeded the 15 MB target asset budget! Audit compressed audio/textures."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

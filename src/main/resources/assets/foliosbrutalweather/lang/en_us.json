@@ -1,0 +1,37 @@
+{
+  "foliosbrutalweather.configuration.title": "Folio's Brutal Weather Config",
+  "foliosbrutalweather.configuration.section.foliosbrutalweather.server.toml": "Server Gameplay (Per World)",
+  "foliosbrutalweather.configuration.section.foliosbrutalweather.server.toml.title": "Server Gameplay Settings",
+  "foliosbrutalweather.configuration.section.foliosbrutalweather.client.toml": "Client Visuals & Comfort",
+  "foliosbrutalweather.configuration.section.foliosbrutalweather.client.toml.title": "Client Visual & Audio Settings",
+
+  "foliosbrutalweather.configuration.progression": "Progression",
+  "foliosbrutalweather.configuration.progression.tooltip": "Active-tick storm escalation rules (immune to sleep skipping).",
+  "foliosbrutalweather.configuration.starterGraceDays": "Starter Grace Days",
+  "foliosbrutalweather.configuration.pauseEmptyDimensions": "Pause Empty Dimensions",
+
+  "foliosbrutalweather.configuration.destruction": "Terrain Destruction",
+  "foliosbrutalweather.configuration.destruction.tooltip": "Brutal weather block damage policies and lag budgets.",
+  "foliosbrutalweather.configuration.allowTerrainDamage": "Allow Terrain Damage",
+  "foliosbrutalweather.configuration.perTickEditBudget": "Per-Tick Edit Budget",
+
+  "foliosbrutalweather.configuration.balance": "Survival Balance",
+  "foliosbrutalweather.configuration.balance.tooltip": "Telegraph timing and bed behavior during violent storms.",
+  "foliosbrutalweather.configuration.strikeTelegraphTicks": "Strike Telegraph Ticks",
+  "foliosbrutalweather.configuration.violentPeakBlocksSleep": "Violent Peaks Block Sleep",
+
+  "foliosbrutalweather.configuration.visuals": "Visuals & Performance",
+  "foliosbrutalweather.configuration.visuals.tooltip": "Graphics density presets and shader compatibility fallback.",
+  "foliosbrutalweather.configuration.qualityPreset": "Quality Preset",
+  "foliosbrutalweather.configuration.forceSafePipeline": "Force Safe Pipeline",
+
+  "foliosbrutalweather.configuration.accessibility": "Accessibility & Comfort",
+  "foliosbrutalweather.configuration.accessibility.tooltip": "Photosensitivity limits and motion comfort settings.",
+  "foliosbrutalweather.configuration.flashIntensity": "Flash Intensity",
+  "foliosbrutalweather.configuration.noFlashMode": "No-Flash Mode",
+  "foliosbrutalweather.configuration.cameraShakeScale": "Camera Shake Scale",
+
+  "foliosbrutalweather.configuration.audio": "Audio",
+  "foliosbrutalweather.configuration.audio.tooltip": "Local volume controls for weather soundscapes.",
+  "foliosbrutalweather.configuration.weatherVolume": "Weather Volume"
+}
