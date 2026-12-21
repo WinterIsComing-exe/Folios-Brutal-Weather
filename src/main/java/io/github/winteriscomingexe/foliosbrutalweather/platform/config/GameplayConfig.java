@@ -1,6 +1,7 @@
 package io.github.winteriscomingexe.foliosbrutalweather.platform.config;
 
 import io.github.winteriscomingexe.foliosbrutalweather.FoliosBrutalWeather;
+import io.github.winteriscomingexe.foliosbrutalweather.core.state.EscalationModel;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -10,7 +11,11 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class GameplayConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
+    public static final ModConfigSpec.EnumValue<EscalationModel.Mode> ESCALATION_MODE;
+    public static final ModConfigSpec.IntValue LOCKED_TIER;
     public static final ModConfigSpec.IntValue STARTER_GRACE_DAYS;
+    public static final ModConfigSpec.IntValue MAX_CORES_PER_CLUSTER;
+    public static final ModConfigSpec.IntValue CALM_RELIEF_EVERY;
     public static final ModConfigSpec.BooleanValue PAUSE_EMPTY_DIMENSIONS;
 
     public static final ModConfigSpec.BooleanValue ALLOW_TERRAIN_DAMAGE;
@@ -24,9 +29,21 @@ public final class GameplayConfig {
     static {
         BUILDER.comment("Active-tick progression pacing (immune to bed sleep skips and /time set).")
                 .push("progression");
+        ESCALATION_MODE = BUILDER
+                .comment("Progression style: SAWTOOTH_WAVE (recommended), PURE_RANDOM, or LOCKED_TIER.")
+                .defineEnum("escalationMode", EscalationModel.Mode.SAWTOOTH_WAVE);
+        LOCKED_TIER = BUILDER
+                .comment("Tier used when escalationMode is LOCKED_TIER (0 = gentle, 3 = Ion Storms unlocked).")
+                .defineInRange("lockedTier", 2, 0, 3);
         STARTER_GRACE_DAYS = BUILDER
                 .comment("Active world days before brutal storms enter rotation.")
                 .defineInRange("starterGraceDays", 2, 0, 30);
+        MAX_CORES_PER_CLUSTER = BUILDER
+                .comment("Maximum concurrent traveling storm cores per active player cluster.")
+                .defineInRange("maxCoresPerCluster", 2, 0, 4);
+        CALM_RELIEF_EVERY = BUILDER
+                .comment("Schedule a calm relief window after this many brutal storm fronts (0 = disable).")
+                .defineInRange("calmReliefEvery", 3, 0, 12);
         PAUSE_EMPTY_DIMENSIONS = BUILDER
                 .comment("Pause weather progression in dimensions with no players online.")
                 .define("pauseEmptyDimensions", true);
@@ -59,8 +76,6 @@ public final class GameplayConfig {
     }
 
     public static void validateAndLog() {
-        int grace = STARTER_GRACE_DAYS.get();
-        int budget = PER_TICK_EDIT_BUDGET.get();
         int telegraph = STRIKE_TELEGRAPH_TICKS.get();
         if (telegraph < 14) {
             FoliosBrutalWeather.LOGGER.warn(
@@ -69,13 +84,9 @@ public final class GameplayConfig {
             );
         }
         FoliosBrutalWeather.LOGGER.debug(
-                "GameplayConfig ready: graceDays={}, pauseEmpty={}, terrainDamage={}, editBudget={}, telegraphTicks={}, blocksSleep={}",
-                grace,
-                PAUSE_EMPTY_DIMENSIONS.get(),
-                ALLOW_TERRAIN_DAMAGE.get(),
-                budget,
-                telegraph,
-                VIOLENT_PEAK_BLOCKS_SLEEP.get()
+                "GameplayConfig ready: mode={}, lockedTier={}, graceDays={}, maxCores={}, reliefEvery={}, terrainDamage={}",
+                ESCALATION_MODE.get(), LOCKED_TIER.get(), STARTER_GRACE_DAYS.get(),
+                MAX_CORES_PER_CLUSTER.get(), CALM_RELIEF_EVERY.get(), ALLOW_TERRAIN_DAMAGE.get()
         );
     }
 }

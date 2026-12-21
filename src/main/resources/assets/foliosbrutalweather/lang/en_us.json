@@ -7,7 +7,11 @@
 
   "foliosbrutalweather.configuration.progression": "Progression",
   "foliosbrutalweather.configuration.progression.tooltip": "Active-tick storm escalation rules (immune to sleep skipping).",
+  "foliosbrutalweather.configuration.escalationMode": "Escalation Mode",
+  "foliosbrutalweather.configuration.lockedTier": "Locked Tier (0-3)",
   "foliosbrutalweather.configuration.starterGraceDays": "Starter Grace Days",
+  "foliosbrutalweather.configuration.maxCoresPerCluster": "Max Storm Cores Per Cluster",
+  "foliosbrutalweather.configuration.calmReliefEvery": "Calm Relief Interval",
   "foliosbrutalweather.configuration.pauseEmptyDimensions": "Pause Empty Dimensions",
 
   "foliosbrutalweather.configuration.destruction": "Terrain Destruction",
@@ -33,5 +37,7 @@
 
   "foliosbrutalweather.configuration.audio": "Audio",
   "foliosbrutalweather.configuration.audio.tooltip": "Local volume controls for weather soundscapes.",
-  "foliosbrutalweather.configuration.weatherVolume": "Weather Volume"
+  "foliosbrutalweather.configuration.weatherVolume": "Weather Volume",
+
+  "message.foliosbrutalweather.sleep_blocked": "The storm outside is too violent to sleep — your spawn point has been set."
 }
