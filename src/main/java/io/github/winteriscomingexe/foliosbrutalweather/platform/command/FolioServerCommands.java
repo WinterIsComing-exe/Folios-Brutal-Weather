@@ -16,6 +16,8 @@ import io.github.winteriscomingexe.foliosbrutalweather.platform.events.ShelterEv
 import io.github.winteriscomingexe.foliosbrutalweather.platform.events.WeatherServerManager;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.network.NetworkBridge;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.persistence.WeatherSavedData;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.lightning.LightningServerEngine;
+import io.github.winteriscomingexe.foliosbrutalweather.core.lightning.BoltStyle;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -43,7 +45,7 @@ public final class FolioServerCommands {
                         .executes(ctx -> {
                             ctx.getSource().sendSuccess(() -> Component.literal(
                                     "[FBW] " + ModConstants.MOD_NAME + " v" + ModConstants.MOD_VERSION
-                                            + " (schema v" + ModConstants.DATA_SCHEMA_VERSION + ") — Phase 1 engine online."
+                                            + " (schema v" + ModConstants.DATA_SCHEMA_VERSION + ") — storm and lightning engines online."
                             ), false);
                             return Command.SINGLE_SUCCESS;
                         })
@@ -93,6 +95,9 @@ public final class FolioServerCommands {
                         .then(Commands.literal("signature")
                                 .requires(src -> src.hasPermission(2))
                                 .executes(ctx -> triggerSignature(ctx.getSource())))
+                        .then(Commands.literal("strike")
+                                .requires(src -> src.hasPermission(2))
+                                .executes(ctx -> scheduleTestStrike(ctx.getSource())))
                         .then(Commands.literal("clear")
                                 .requires(src -> src.hasPermission(2))
                                 .executes(ctx -> clearAll(ctx.getSource(), true))
@@ -111,6 +116,19 @@ public final class FolioServerCommands {
                                 .requires(src -> src.hasPermission(2))
                                 .executes(ctx -> showProfile(ctx.getSource())))
         );
+    }
+
+    private static int scheduleTestStrike(CommandSourceStack src) {
+        ServerLevel level = src.getServer().overworld();
+        Vec3 pos = src.getPosition();
+        long seed = WeatherSavedData.get(level).state().nextRandom().nextLong();
+        LightningServerEngine.scheduleStrike(
+                level, pos.x, pos.y, pos.z, BoltStyle.GROUND_STRIKE,
+                false, false, GameplayConfig.STRIKE_TELEGRAPH_TICKS.get(),
+                420.0, seed
+        );
+        src.sendSuccess(() -> Component.literal("[FBW] Scheduled a telegraphed lightning strike."), true);
+        return Command.SINGLE_SUCCESS;
     }
 
     private static int spawnStorm(CommandSourceStack src, String weatherArg, double distance, String phaseArg) {

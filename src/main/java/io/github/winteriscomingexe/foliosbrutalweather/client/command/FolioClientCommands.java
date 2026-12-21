@@ -1,7 +1,11 @@
 package io.github.winteriscomingexe.foliosbrutalweather.client.command;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import io.github.winteriscomingexe.foliosbrutalweather.client.state.ClientWeatherState;
+import io.github.winteriscomingexe.foliosbrutalweather.client.audio.StormAudioEngine;
+import io.github.winteriscomingexe.foliosbrutalweather.client.render.WeatherRenderRouter;
+import io.github.winteriscomingexe.foliosbrutalweather.client.state.MediumTimeController;
 import io.github.winteriscomingexe.foliosbrutalweather.core.ModConstants;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.config.ClientVisualConfig;
 import net.minecraft.commands.Commands;
@@ -58,6 +62,73 @@ public final class FolioClientCommands {
                                     ), false);
                                     return Command.SINGLE_SUCCESS;
                                 }))
+                        .then(Commands.literal("freeze")
+                                .executes(ctx -> {
+                                    MediumTimeController.triggerManualFreeze(48);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "[FBW Client] Medium suspension triggered for 48 ticks."
+                                    ), false);
+                                    return Command.SINGLE_SUCCESS;
+                                })
+                                .then(Commands.argument("ticks", IntegerArgumentType.integer(20, 120))
+                                        .executes(ctx -> {
+                                            int ticks = IntegerArgumentType.getInteger(ctx, "ticks");
+                                            MediumTimeController.triggerManualFreeze(ticks);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    "[FBW Client] Medium suspension triggered for " + ticks + " ticks."
+                                            ), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                        .then(Commands.literal("audio")
+                                .then(Commands.literal("close")
+                                        .executes(ctx -> {
+                                            StormAudioEngine.playTestClip(net.minecraft.client.Minecraft.getInstance(), "close");
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Queued close thunder test."), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                                .then(Commands.literal("far")
+                                        .executes(ctx -> {
+                                            StormAudioEngine.playTestClip(net.minecraft.client.Minecraft.getInstance(), "far");
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Queued far thunder test."), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                                .then(Commands.literal("pre_echo")
+                                        .executes(ctx -> {
+                                            StormAudioEngine.playTestClip(net.minecraft.client.Minecraft.getInstance(), "pre_echo");
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Queued pre-echo thunder test."), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                        .then(Commands.literal("pipeline")
+                                .then(Commands.literal("standard")
+                                        .executes(ctx -> {
+                                            WeatherRenderRouter.setForcedMode(WeatherRenderRouter.ForcedMode.STANDARD);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Render pipeline override: STANDARD"), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                                .then(Commands.literal("fabulous")
+                                        .executes(ctx -> {
+                                            WeatherRenderRouter.setForcedMode(WeatherRenderRouter.ForcedMode.FABULOUS);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Render pipeline override: FABULOUS"), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                                .then(Commands.literal("iris")
+                                        .executes(ctx -> {
+                                            WeatherRenderRouter.setForcedMode(WeatherRenderRouter.ForcedMode.IRIS_SIM);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Render pipeline override: IRIS_SIM"), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                                .then(Commands.literal("safe")
+                                        .executes(ctx -> {
+                                            WeatherRenderRouter.setForcedMode(WeatherRenderRouter.ForcedMode.SAFE);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Render pipeline override: SAFE"), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                                .then(Commands.literal("auto")
+                                        .executes(ctx -> {
+                                            WeatherRenderRouter.setForcedMode(WeatherRenderRouter.ForcedMode.AUTO);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Render pipeline override: AUTO"), false);
+                                            return Command.SINGLE_SUCCESS;
+                                        })))
         );
     }
 }
