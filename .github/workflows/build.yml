@@ -45,6 +45,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
+          cache-provider: basic
           cache-disabled: ${{ inputs.clear_cache == true }}
 
       - name: Build, Test & Verify Side Isolation
@@ -76,8 +77,8 @@ jobs:
       - name: Upload Playable JAR
         uses: actions/upload-artifact@v7
         with:
-          name: FoliosBrutalWeather-${{ steps.pack.outputs.mod_ver }}+${{ steps.pack.outputs.short_sha }}
-          path: dist/*.jar
+          path: dist/${{ steps.pack.outputs.artifact_name }}
+          archive: false
           retention-days: 14
           if-no-files-found: error
 

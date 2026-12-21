@@ -18,7 +18,7 @@ public final class DimensionWeatherState {
     private int currentTier;
     private int stormsSinceLastRelief;
     private long nextCoreId = 1L;
-    private long nextNaturalSpawnTick;
+    private long nextNaturalSpawnActiveTick = 2400L;
     private long rngSeed;
     private boolean lastVanillaMirrorRain;
     private boolean lastVanillaMirrorThunder;
@@ -37,7 +37,7 @@ public final class DimensionWeatherState {
     public int getCurrentTier() { return currentTier; }
     public int getStormsSinceLastRelief() { return stormsSinceLastRelief; }
     public long getNextCoreId() { return nextCoreId; }
-    public long getNextNaturalSpawnTick() { return nextNaturalSpawnTick; }
+    public long getNextNaturalSpawnActiveTick() { return nextNaturalSpawnActiveTick; }
     public long getRngSeed() { return rngSeed; }
     public boolean getLastVanillaMirrorRain() { return lastVanillaMirrorRain; }
     public boolean getLastVanillaMirrorThunder() { return lastVanillaMirrorThunder; }
@@ -61,7 +61,7 @@ public final class DimensionWeatherState {
             int currentTier,
             int stormsSinceLastRelief,
             long nextCoreId,
-            long nextNaturalSpawnTick,
+            long nextNaturalSpawnActiveTick,
             long rngSeed,
             boolean lastRain,
             boolean lastThunder,
@@ -73,7 +73,7 @@ public final class DimensionWeatherState {
         this.currentTier = Math.max(0, Math.min(3, currentTier));
         this.stormsSinceLastRelief = Math.max(0, stormsSinceLastRelief);
         this.nextCoreId = Math.max(1L, nextCoreId);
-        this.nextNaturalSpawnTick = Math.max(0L, nextNaturalSpawnTick);
+        this.nextNaturalSpawnActiveTick = Math.max(0L, nextNaturalSpawnActiveTick);
         this.rngSeed = rngSeed == 0L ? 0x5F3759DF1234L : rngSeed;
         this.lastVanillaMirrorRain = lastRain;
         this.lastVanillaMirrorThunder = lastThunder;
@@ -95,8 +95,8 @@ public final class DimensionWeatherState {
         this.forceNextSignature = enabled;
     }
 
-    public void setNextNaturalSpawnTick(long tick) {
-        this.nextNaturalSpawnTick = Math.max(0L, tick);
+    public void setNextNaturalSpawnActiveTick(long tick) {
+        this.nextNaturalSpawnActiveTick = Math.max(0L, tick);
         this.dirty = true;
     }
 
@@ -113,7 +113,7 @@ public final class DimensionWeatherState {
     public void resetProgression() {
         this.activeAccumulatedTicks = 0L;
         this.calmWindowRemainingTicks = 0L;
-        this.nextNaturalSpawnTick = 0L;
+        this.nextNaturalSpawnActiveTick = 2400L;
         this.stormsSinceLastRelief = 0;
         this.currentTier = 0;
         this.forecastQueue.clear();
@@ -160,7 +160,9 @@ public final class DimensionWeatherState {
         long span = Math.max(0L, weatherId.maxDurationTicks() - weatherId.minDurationTicks());
         long lifetime = weatherId.minDurationTicks() + (span > 0L ? Math.abs(rng.nextLong()) % (span + 1L) : 0L);
 
-        double speed = weatherId.defaultSpeedBlocksPerTick() * (0.55 + rng.nextDouble() * 0.25);
+        double speed = distance > 5.0
+                ? Math.max(0.06, Math.min(0.32, distance / Math.max(600.0, lifetime * 0.52)))
+                : Math.min(0.08, weatherId.defaultSpeedBlocksPerTick() * 0.12);
         double spawnX = anchorX - Math.cos(headingAngle) * distance;
         double spawnZ = anchorZ - Math.sin(headingAngle) * distance;
         double velX = Math.cos(headingAngle) * speed;

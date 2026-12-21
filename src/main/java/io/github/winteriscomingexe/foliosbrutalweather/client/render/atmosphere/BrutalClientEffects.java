@@ -15,7 +15,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 
 import java.util.Random;
 
@@ -55,22 +54,6 @@ public final class BrutalClientEffects {
         if ("rain_cancels_ash".equals(sample.synergyId()) && now % 3L == 0L) {
             spawnSteamCancelPuffs(mc);
         }
-    }
-
-    public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null || mc.screen != null) return;
-        CoreSample sample = ClientWeatherState.currentTarget();
-        if (!sample.hasActiveStorm() || sample.inEye() || sample.intensity() < 0.30) return;
-
-        double comfort = ClientVisualConfig.CAMERA_SHAKE_SCALE.get();
-        if (comfort <= 0.0) return;
-        double indoorScale = ClientWeatherState.localShelter().isDeepIndoor() ? 0.15 : 1.0;
-        double t = mc.level.getGameTime() + event.getPartialTick();
-        float impulse = (float) ((Math.sin(t * 0.47) * 0.65 + Math.sin(t * 0.83) * 0.35)
-                * comfort * indoorScale * sample.intensity());
-        event.setRoll(event.getRoll() + impulse * 0.42f);
-        event.setPitch(event.getPitch() + impulse * 0.16f);
     }
 
     private static void applySymmetricWindPush(Minecraft mc, CoreSample sample) {

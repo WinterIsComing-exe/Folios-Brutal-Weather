@@ -86,7 +86,9 @@ public final class WeatherServerManager {
         }
 
         // Cluster-anchored upwind storm spawning (never homing directly onto beds!).
-        if (gameTick % CLUSTER_CHECK_INTERVAL == 0L && !level.players().isEmpty()) {
+        if (gameTick % CLUSTER_CHECK_INTERVAL == 0L
+                && !level.players().isEmpty()
+                && state.getActiveAccumulatedTicks() >= state.getNextNaturalSpawnActiveTick()) {
             manageClusterSpawns(level, state, gameTick);
         }
 
@@ -112,10 +114,21 @@ public final class WeatherServerManager {
     }
 
     private static void manageClusterSpawns(ServerLevel level, DimensionWeatherState state, long gameTick) {
-        if (gameTick < state.getNextNaturalSpawnTick()) {
-            return;
-        }
         int maxPerCluster = GameplayConfig.MAX_CORES_PER_CLUSTER.get();
+        if (maxPerCluster <= 0) return;
+
+        Random rng = state.nextRandom();
+        long activeTick = state.getActiveAccumulatedTicks();
+        boolean inGrace = EscalationModel.isInStarterGrace(
+                activeTick,
+                GameplayConfig.STARTER_GRACE_DAYS.get(),
+                GameplayConfig.ESCALATION_MODE.get()
+        );
+        long baseCooldown = state.getCalmWindowRemainingTicks() > 0L
+                ? 6000L
+                : (inGrace ? 5400L : 3000L);
+        long nextSpawnActiveTick = activeTick + baseCooldown + rng.nextInt(4200);
+
         List<List<ServerPlayer>> clusters = buildClusters(level.players());
         for (List<ServerPlayer> cluster : clusters) {
             double avgX = 0.0;
@@ -141,14 +154,14 @@ public final class WeatherServerManager {
             BiomeCategory biome = resolveBiomeCategory(level, BlockPos.containing(avgX, 64, avgZ));
             WeatherId next = state.rollNextForecast(biome, GameplayConfig.CALM_RELIEF_EVERY.get());
             if (next == WeatherId.CLEAR) {
-                continue;
+                state.setNextNaturalSpawnActiveTick(nextSpawnActiveTick);
+                return;
             }
 
-            Random rng = state.nextRandom();
             double heading = rng.nextDouble() * Math.PI * 2.0;
             double spawnDist = next.defaultFalloffRadius() + 260.0 + rng.nextDouble() * 200.0;
             StormCore spawned = state.spawnCoreUpwind(next, avgX, avgZ, spawnDist, heading, gameTick, null);
-            state.setNextNaturalSpawnTick(gameTick + 1200L);
+            state.setNextNaturalSpawnActiveTick(nextSpawnActiveTick);
             NetworkBridge.broadcastCoreUpsert(level, gameTick, spawned);
             return;
         }

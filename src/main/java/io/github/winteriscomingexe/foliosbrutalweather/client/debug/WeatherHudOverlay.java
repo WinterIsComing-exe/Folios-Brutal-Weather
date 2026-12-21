@@ -20,6 +20,8 @@ public final class WeatherHudOverlay {
 
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
+        FlashController.renderPostComposite(graphics, deltaTracker);
+        EdgeOverlayRenderer.renderPostComposite(graphics);
         if (mc.level != null && mc.player != null && !mc.options.hideGui
                 && ClientWeatherState.isDebugHudVisible()) {
             Font font = mc.font;
@@ -62,8 +64,6 @@ public final class WeatherHudOverlay {
                 graphics.drawString(font, lines[i], x, y + i * lineHeight, i == 0 ? colorTitle : colorBody, true);
             }
         }
-        FlashController.renderPostComposite(graphics, deltaTracker);
-        EdgeOverlayRenderer.renderPostComposite(graphics);
     }
 
     private static String pct(double value) {

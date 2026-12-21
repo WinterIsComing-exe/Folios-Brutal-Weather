@@ -11,10 +11,14 @@ import io.github.winteriscomingexe.foliosbrutalweather.platform.network.WeatherP
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,6 +32,10 @@ import java.util.List;
  */
 public final class ClientWeatherState {
     private static final double MAX_JUMP_RESET_DIST = 64.0;
+    private static final TagKey<Block> C_GLASS_BLOCKS =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks"));
+    private static final TagKey<Block> C_GLASS_PANES =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_panes"));
 
     private static boolean debugHudVisible = false;
     private static ResourceKey<Level> lastDimension = null;
@@ -172,6 +180,7 @@ public final class ClientWeatherState {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(camPos.getX(), camPos.getY() + 1, camPos.getZ());
         int top = Math.min(roofY - 1, camPos.getY() + 28);
         boolean sawLeaves = false;
+        boolean sawGlass = false;
         for (int y = camPos.getY() + 1; y <= top; y++) {
             cursor.setY(y);
             BlockState bs = mc.level.getBlockState(cursor);
@@ -180,10 +189,15 @@ public final class ClientWeatherState {
                 sawLeaves = true;
                 continue;
             }
+            if (bs.is(C_GLASS_BLOCKS) || bs.is(C_GLASS_PANES)) {
+                sawGlass = true;
+                continue;
+            }
             if (bs.blocksMotion()) {
                 return ShelterState.ROOFED_SOLID;
             }
         }
+        if (sawGlass) return ShelterState.ROOFED_GLASS;
         return sawLeaves ? ShelterState.CANOPY_SOFT : ShelterState.EXPOSED;
     }
 

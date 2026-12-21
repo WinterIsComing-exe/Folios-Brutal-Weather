@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 public final class FolioServerCommands {
     private static final String[] WEATHER_IDS = Arrays.stream(WeatherId.values()).map(WeatherId::id).toArray(String[]::new);
     private static final String[] PHASE_IDS = {"omen", "buildup", "crack", "rupture", "clearing"};
+    private static final String[] BOLT_STYLES = Arrays.stream(BoltStyle.values()).map(BoltStyle::id).toArray(String[]::new);
 
     private FolioServerCommands() {
     }
@@ -100,7 +101,26 @@ public final class FolioServerCommands {
                                 .executes(ctx -> triggerSignature(ctx.getSource())))
                         .then(Commands.literal("strike")
                                 .requires(src -> src.hasPermission(2))
-                                .executes(ctx -> scheduleTestStrike(ctx.getSource())))
+                                .executes(ctx -> scheduleTestStrike(
+                                        ctx.getSource(), 0.0, BoltStyle.GROUND_STRIKE, false))
+                                .then(Commands.argument("offset", DoubleArgumentType.doubleArg(-64.0, 128.0))
+                                        .then(Commands.argument("style", StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(BOLT_STYLES, b))
+                                                .then(Commands.argument("pre_echo", BoolArgumentType.bool())
+                                                        .executes(ctx -> {
+                                                            var style = BoltStyle.fromId(
+                                                                    StringArgumentType.getString(ctx, "style"));
+                                                            if (style.isEmpty()) {
+                                                                ctx.getSource().sendFailure(Component.literal(
+                                                                        "[FBW] Unknown bolt style."));
+                                                                return 0;
+                                                            }
+                                                            return scheduleTestStrike(
+                                                                    ctx.getSource(),
+                                                                    DoubleArgumentType.getDouble(ctx, "offset"),
+                                                                    style.get(),
+                                                                    BoolArgumentType.getBool(ctx, "pre_echo"));
+                                                        })))))
                         .then(Commands.literal("clear")
                                 .requires(src -> src.hasPermission(2))
                                 .executes(ctx -> clearAll(ctx.getSource(), true))
@@ -121,16 +141,18 @@ public final class FolioServerCommands {
         );
     }
 
-    private static int scheduleTestStrike(CommandSourceStack src) {
+    private static int scheduleTestStrike(CommandSourceStack src, double offset, BoltStyle style, boolean preEcho) {
         ServerLevel level = src.getServer().overworld();
         Vec3 pos = src.getPosition();
         long seed = WeatherSavedData.get(level).state().nextRandom().nextLong();
         LightningServerEngine.scheduleStrike(
-                level, pos.x, pos.y, pos.z, BoltStyle.GROUND_STRIKE,
-                false, false, GameplayConfig.STRIKE_TELEGRAPH_TICKS.get(),
+                level, pos.x, pos.y + offset, pos.z, style,
+                preEcho, false, GameplayConfig.STRIKE_TELEGRAPH_TICKS.get(),
                 420.0, seed
         );
-        src.sendSuccess(() -> Component.literal("[FBW] Scheduled a telegraphed lightning strike."), true);
+        src.sendSuccess(() -> Component.literal(
+                "[FBW] Scheduled a telegraphed " + style.id() + " strike" + (preEcho ? " with pre-echo" : "") + "."
+        ), true);
         return Command.SINGLE_SUCCESS;
     }
 

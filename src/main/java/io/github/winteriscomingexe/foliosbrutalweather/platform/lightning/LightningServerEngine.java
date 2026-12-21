@@ -10,6 +10,7 @@ import io.github.winteriscomingexe.foliosbrutalweather.platform.events.ShelterEv
 import io.github.winteriscomingexe.foliosbrutalweather.platform.events.WeatherServerManager;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.network.NetworkBridge;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.persistence.WeatherSavedData;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.weather.ModDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -129,9 +130,8 @@ public final class LightningServerEngine {
             int ty = level.getChunk(tx >> 4, tz >> 4).getHeight(Heightmap.Types.WORLD_SURFACE, tx & 15, tz & 15);
             boolean rupture = sample.anomalyFactor() >= 0.55;
             boolean invertedPreEcho = rupture && rng.nextDouble() < (isIon ? 0.65 : 0.40);
-            BoltStyle style = (rupture && rng.nextDouble() < (isIon ? 0.55 : 0.28))
-                    ? BoltStyle.UPWARD_PILLAR
-                    : BoltStyle.GROUND_STRIKE;
+            BoltStyle style = isIon ? BoltStyle.ION_WEB
+                    : (rupture && rng.nextDouble() < 0.28 ? BoltStyle.UPWARD_PILLAR : BoltStyle.GROUND_STRIKE);
 
             scheduleStrike(level, tx + 0.5, ty, tz + 0.5, style, invertedPreEcho, rupture,
                     GameplayConfig.STRIKE_TELEGRAPH_TICKS.get(), 420.0 + BROADCAST_PADDING, rng.nextLong());
@@ -155,9 +155,10 @@ public final class LightningServerEngine {
         long now = level.getGameTime();
 
         // Initial rod preview so the ground spark warning shows on the rod if one already guards the area.
-        BlockPos initial = findNearestRod(level, BlockPos.containing(x, y, z)).orElse(BlockPos.containing(x, y, z));
+        Optional<BlockPos> initialRod = findNearestRod(level, BlockPos.containing(x, y, z));
+        BlockPos initial = initialRod.orElse(BlockPos.containing(x, y, z));
         double tx = initial.getX() + 0.5;
-        double ty = initial.getY() + 1.0;
+        double ty = initial.getY() + (initialRod.isPresent() ? 1.0 : 0.0);
         double tz = initial.getZ() + 0.5;
 
         PENDING.add(new PendingStrike(
@@ -214,7 +215,7 @@ public final class LightningServerEngine {
         }
 
         // Damage & vanilla mob transformations (never spawning a ticking entity into the level!).
-        applyEntityConsequences(level, hx, hy, hz, now);
+        applyEntityConsequences(level, hx, hy, hz, now, pending.style());
     }
 
     private static Optional<BlockPos> findNearestRod(ServerLevel level, BlockPos target) {
@@ -233,9 +234,10 @@ public final class LightningServerEngine {
                 for (int dz = -2; dz <= 2; dz++) {
                     cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                     if (!level.getChunkSource().hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
-                    BlockState state = level.getBlockState(cursor);
+                    BlockPos immutablePos = cursor.immutable();
+                    BlockState state = level.getBlockState(immutablePos);
                     if (state.getBlock() instanceof WeatheringCopper) {
-                        WeatheringCopper.getPrevious(state).ifPresent(prev -> level.setBlockAndUpdate(cursor, prev));
+                        WeatheringCopper.getPrevious(state).ifPresent(prev -> level.setBlockAndUpdate(immutablePos, prev));
                     }
                 }
             }
@@ -251,26 +253,30 @@ public final class LightningServerEngine {
         }
     }
 
-    private static void applyEntityConsequences(ServerLevel level, double hx, double hy, double hz, long now) {
+    private static void applyEntityConsequences(
+            ServerLevel level, double hx, double hy, double hz, long now, BoltStyle style
+    ) {
         AABB box = new AABB(hx - 3.0, hy - 3.0, hz - 3.0, hx + 3.0, hy + 4.5, hz + 3.0);
         List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, box);
         if (entities.isEmpty()) return;
+        var damageSource = style == BoltStyle.ION_WEB
+                ? level.damageSources().source(ModDamageTypes.ION_ARC)
+                : level.damageSources().lightningBolt();
 
         // Temporary non-world LightningBolt strictly for calling vanilla thunderHit (NEVER added to level!).
         LightningBolt transientBolt = null;
         for (LivingEntity entity : entities) {
+            BlockPos eyePos = BlockPos.containing(entity.getX(), entity.getEyeY(), entity.getZ());
+            if (ShelterEvaluator.compute(level, eyePos).isDryFromVerticalRain()) continue;
             if (entity instanceof ServerPlayer sp) {
                 if (sp.isCreative() || sp.isSpectator() || WeatherServerManager.isInHazardGrace(sp, now)) {
                     continue;
                 }
-                if (ShelterEvaluator.evaluate(level, sp).isDryFromVerticalRain()) {
-                    continue;
-                }
-                sp.hurt(level.damageSources().lightningBolt(), 7.0f);
+                sp.hurt(damageSource, 7.0f);
                 continue;
             }
             if (entity instanceof EnderDragon || entity instanceof WitherBoss || entity instanceof Warden) {
-                entity.hurt(level.damageSources().lightningBolt(), 4.0f);
+                entity.hurt(damageSource, 4.0f);
                 continue;
             }
             if (entity instanceof Creeper || entity instanceof Pig || entity instanceof Villager || entity instanceof MushroomCow) {
@@ -286,7 +292,7 @@ public final class LightningServerEngine {
                 }
                 continue;
             }
-            entity.hurt(level.damageSources().lightningBolt(), 5.0f);
+            entity.hurt(damageSource, 5.0f);
         }
     }
 

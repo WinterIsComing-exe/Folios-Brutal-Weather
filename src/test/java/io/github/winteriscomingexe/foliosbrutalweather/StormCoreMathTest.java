@@ -94,4 +94,41 @@ class StormCoreMathTest {
         CoreSample sample = DimensionWeatherState.evaluateFromCores(List.of(resumed), 0.0, 64.0, 0.0, 1500L, BiomeCategory.ARID);
         assertTrue(sample.hasActiveStorm());
     }
+
+    @Test
+    void upwindStormArrivesNearTheAnchorAroundPeak() {
+        DimensionWeatherState state = new DimensionWeatherState(777L);
+        StormCore core = state.spawnCoreUpwind(
+                WeatherId.SUPERCELL_TEMPEST, 0.0, 0.0, 680.0, 0.0, 0L, null
+        );
+
+        long peakTick = Math.round(core.lifetimeTicks() * 0.52);
+        StormCore.Center atPeak = core.centerAt(peakTick);
+
+        assertTrue(Math.abs(atPeak.x()) < 2.0, "Storm should reach the anchor near peak, got x=" + atPeak.x());
+    }
+
+    @Test
+    void naturalSpawnScheduleUsesActiveTicksAndResetsWithInitialGrace() {
+        DimensionWeatherState state = new DimensionWeatherState(123L);
+        assertEquals(2400L, state.getNextNaturalSpawnActiveTick());
+
+        state.setNextNaturalSpawnActiveTick(9000L);
+        state.resetProgression();
+
+        assertEquals(2400L, state.getNextNaturalSpawnActiveTick());
+    }
+
+    @Test
+    void autoPhaseRestoresLifecycleAfterManualOverride() {
+        DimensionWeatherState state = new DimensionWeatherState(555L);
+        StormCore core = state.spawnCoreUpwind(
+                WeatherId.ION_STORM, 0.0, 0.0, 0.0, 0.0, 0L, null
+        );
+        StormCore pinned = core.withPhaseOverride(WeatherPhase.RUPTURE, 0L);
+
+        assertEquals(WeatherPhase.RUPTURE, pinned.phaseAt(100L));
+        assertEquals(WeatherPhase.fromProgress(100.0 / core.lifetimeTicks()),
+                pinned.withAutoPhase().phaseAt(100L));
+    }
 }

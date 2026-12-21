@@ -9,7 +9,6 @@ import io.github.winteriscomingexe.foliosbrutalweather.platform.events.ShelterEv
 import io.github.winteriscomingexe.foliosbrutalweather.platform.events.WeatherServerManager;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.network.NetworkBridge;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.lightning.LightningServerEngine;
-import io.github.winteriscomingexe.foliosbrutalweather.platform.weather.ThermalHeatCache;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.weather.VanillaOverhaulServerHandler;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.weather.AcidRainBehavior;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.weather.BrutalWeathersServerHandler;

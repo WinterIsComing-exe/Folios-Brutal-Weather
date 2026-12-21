@@ -78,6 +78,7 @@ public final class StormAudioEngine {
     }
 
     private static void playNow(Minecraft mc, DelayedThunder item) {
+        if (mc.level == null || mc.player == null) return;
         float master = ClientVisualConfig.WEATHER_VOLUME.get().floatValue();
         if (master <= 0.01f) return;
 
@@ -95,7 +96,7 @@ public final class StormAudioEngine {
             if (closeVoicesUsed >= MAX_CLOSE_VOICES_PER_WINDOW) return;
             closeVoicesUsed++;
             mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                    SoundEvents.TRIDENT_THUNDER.value(), 0.45f, Math.min(1.0f, 0.55f * master * shelterScale)
+                    SoundEvents.LIGHTNING_BOLT_THUNDER, 0.45f, Math.min(1.0f, 0.55f * master * shelterScale)
             ));
             return;
         }

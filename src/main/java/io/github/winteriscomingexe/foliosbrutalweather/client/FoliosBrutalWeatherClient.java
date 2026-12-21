@@ -8,6 +8,7 @@ import io.github.winteriscomingexe.foliosbrutalweather.client.debug.WeatherHudOv
 import io.github.winteriscomingexe.foliosbrutalweather.client.audio.StormAudioEngine;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere.BrutalClientEffects;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere.SkyFogModifier;
+import io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere.StormVeilRenderer;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.lightning.BoltPool;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.lightning.LightningRenderer;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.screen.FlashController;
@@ -25,7 +26,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -53,7 +53,6 @@ public class FoliosBrutalWeatherClient {
         NeoForge.EVENT_BUS.addListener(LightningRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(SkyFogModifier::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SkyFogModifier::onRenderFog);
-        NeoForge.EVENT_BUS.addListener(BrutalClientEffects::onComputeCameraAngles);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -74,15 +73,16 @@ public class FoliosBrutalWeatherClient {
         ClientWeatherState.onClientTick(mc);
         if (mc.level != null && !mc.isPaused()) {
             MediumTimeController.tick(ClientWeatherState.currentTarget(), mc.level.getGameTime());
+            BoltPool.advance(1.0f);
             FlashController.tickDecay(1.0f);
             StormAudioEngine.tick(mc);
+            StormVeilRenderer.tickClientParticles(mc);
             BrutalClientEffects.tick(mc);
         }
     }
 
     private void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientWeatherState.flush();
-        BoltPool.reset();
         FlashController.reset();
         MediumTimeController.reset();
         StormAudioEngine.reset();
