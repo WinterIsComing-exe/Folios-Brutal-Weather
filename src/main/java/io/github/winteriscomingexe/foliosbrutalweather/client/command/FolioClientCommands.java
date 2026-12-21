@@ -78,7 +78,7 @@ public final class FolioClientCommands {
                                                     "[FBW Client] Medium suspension triggered for " + ticks + " ticks."
                                             ), false);
                                             return Command.SINGLE_SUCCESS;
-                                        }))
+                                        })))
                         .then(Commands.literal("audio")
                                 .then(Commands.literal("close")
                                         .executes(ctx -> {
@@ -97,7 +97,7 @@ public final class FolioClientCommands {
                                             StormAudioEngine.playTestClip(net.minecraft.client.Minecraft.getInstance(), "pre_echo");
                                             ctx.getSource().sendSuccess(() -> Component.literal("[FBW Client] Queued pre-echo thunder test."), false);
                                             return Command.SINGLE_SUCCESS;
-                                        }))
+                                        })))
                         .then(Commands.literal("pipeline")
                                 .then(Commands.literal("standard")
                                         .executes(ctx -> {
