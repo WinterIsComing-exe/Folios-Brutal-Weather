@@ -3,6 +3,12 @@ package io.github.winteriscomingexe.foliosbrutalweather.client;
 import io.github.winteriscomingexe.foliosbrutalweather.FoliosBrutalWeather;
 import io.github.winteriscomingexe.foliosbrutalweather.client.command.FolioClientCommands;
 import io.github.winteriscomingexe.foliosbrutalweather.client.debug.WeatherHudOverlay;
+import io.github.winteriscomingexe.foliosbrutalweather.client.audio.StormAudioEngine;
+import io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere.SkyFogModifier;
+import io.github.winteriscomingexe.foliosbrutalweather.client.render.lightning.BoltPool;
+import io.github.winteriscomingexe.foliosbrutalweather.client.render.lightning.LightningRenderer;
+import io.github.winteriscomingexe.foliosbrutalweather.client.render.screen.FlashController;
+import io.github.winteriscomingexe.foliosbrutalweather.client.state.MediumTimeController;
 import io.github.winteriscomingexe.foliosbrutalweather.client.state.ClientWeatherState;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.network.NetworkBridge;
 import net.minecraft.client.Minecraft;
@@ -15,6 +21,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -26,7 +34,12 @@ import net.neoforged.neoforge.common.NeoForge;
 public class FoliosBrutalWeatherClient {
     public FoliosBrutalWeatherClient(IEventBus modEventBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        NetworkBridge.setClientHandlers(ClientWeatherState::applySnapshot, ClientWeatherState::applyDelta);
+        NetworkBridge.setClientHandlers(
+                ClientWeatherState::applySnapshot,
+                ClientWeatherState::applyDelta,
+                LightningRenderer::onTelegraph,
+                LightningRenderer::onImpact
+        );
 
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onRegisterGuiLayers);
@@ -34,9 +47,13 @@ public class FoliosBrutalWeatherClient {
         NeoForge.EVENT_BUS.addListener(FolioClientCommands::onRegisterClientCommands);
         NeoForge.EVENT_BUS.addListener(this::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(this::onClientLogout);
+        NeoForge.EVENT_BUS.addListener(LightningRenderer::render);
+        NeoForge.EVENT_BUS.addListener(SkyFogModifier::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(SkyFogModifier::onRenderFog);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
+        BoltPool.warmUp();
         FoliosBrutalWeather.LOGGER.info("Folio's Brutal Weather client engine initialized.");
     }
 
@@ -48,10 +65,21 @@ public class FoliosBrutalWeatherClient {
     }
 
     private void onClientTickPost(ClientTickEvent.Post event) {
-        ClientWeatherState.onClientTick(Minecraft.getInstance());
+        Minecraft mc = Minecraft.getInstance();
+        ClientWeatherState.onClientTick(mc);
+        if (mc.level == null || mc.isPaused()) return;
+        long tick = mc.level.getGameTime();
+        MediumTimeController.tick(ClientWeatherState.currentTarget(), tick);
+        BoltPool.advance(1.0f);
+        FlashController.tickDecay(1.0f);
+        StormAudioEngine.tick(mc);
     }
 
     private void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientWeatherState.flush();
+        BoltPool.reset();
+        FlashController.reset();
+        MediumTimeController.reset();
+        StormAudioEngine.reset();
     }
 }

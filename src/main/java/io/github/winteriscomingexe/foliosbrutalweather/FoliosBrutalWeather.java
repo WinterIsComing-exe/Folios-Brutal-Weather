@@ -8,6 +8,9 @@ import io.github.winteriscomingexe.foliosbrutalweather.platform.config.GameplayC
 import io.github.winteriscomingexe.foliosbrutalweather.platform.events.ShelterEvaluator;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.events.WeatherServerManager;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.network.NetworkBridge;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.lightning.LightningServerEngine;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.weather.ThermalHeatCache;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.weather.VanillaOverhaulServerHandler;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -45,6 +48,12 @@ public class FoliosBrutalWeather {
         NeoForge.EVENT_BUS.addListener(WeatherServerManager::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(WeatherServerManager::onCanPlayerSleep);
         NeoForge.EVENT_BUS.addListener(WeatherServerManager::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(LightningServerEngine::onLevelTickPost);
+        NeoForge.EVENT_BUS.addListener(LightningServerEngine::onPlayerLogout);
+        NeoForge.EVENT_BUS.addListener(LightningServerEngine::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(VanillaOverhaulServerHandler::onLevelTickPost);
+        NeoForge.EVENT_BUS.addListener(VanillaOverhaulServerHandler::onPlayerLogout);
+        NeoForge.EVENT_BUS.addListener(VanillaOverhaulServerHandler::onServerStopped);
 
         NeoForge.EVENT_BUS.addListener(ShelterEvaluator::onBlockBreak);
         NeoForge.EVENT_BUS.addListener(ShelterEvaluator::onBlockPlace);

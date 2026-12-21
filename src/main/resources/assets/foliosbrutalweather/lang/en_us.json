@@ -25,15 +25,20 @@
   "foliosbrutalweather.configuration.violentPeakBlocksSleep": "Violent Peaks Block Sleep",
 
   "foliosbrutalweather.configuration.visuals": "Visuals & Performance",
-  "foliosbrutalweather.configuration.visuals.tooltip": "Graphics density presets and shader compatibility fallback.",
+  "foliosbrutalweather.configuration.visuals.tooltip": "Graphics density presets, storm edge overlays, and shader compatibility fallback.",
   "foliosbrutalweather.configuration.qualityPreset": "Quality Preset",
   "foliosbrutalweather.configuration.forceSafePipeline": "Force Safe Pipeline",
+  "foliosbrutalweather.configuration.edgeOverlayOpacity": "Storm Edge Overlay Opacity",
+  "foliosbrutalweather.configuration.yieldToParticleRain": "Yield Rain Streaks to Particle Rain",
 
   "foliosbrutalweather.configuration.accessibility": "Accessibility & Comfort",
   "foliosbrutalweather.configuration.accessibility.tooltip": "Photosensitivity limits and motion comfort settings.",
   "foliosbrutalweather.configuration.flashIntensity": "Flash Intensity",
   "foliosbrutalweather.configuration.noFlashMode": "No-Flash Mode",
   "foliosbrutalweather.configuration.cameraShakeScale": "Camera Shake Scale",
+  "foliosbrutalweather.configuration.strikeTelegraphTicks": "Lightning Strike Warning Ticks",
+  "foliosbrutalweather.configuration.blizzardFreezingEnabled": "Blizzard Freezing",
+  "foliosbrutalweather.configuration.downpourExtinguishesCampfires": "Downpour Extinguishes Exposed Campfires",
 
   "foliosbrutalweather.configuration.audio": "Audio",
   "foliosbrutalweather.configuration.audio.tooltip": "Local volume controls for weather soundscapes.",

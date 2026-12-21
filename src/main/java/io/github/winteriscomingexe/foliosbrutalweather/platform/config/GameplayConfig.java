@@ -20,9 +20,11 @@ public final class GameplayConfig {
 
     public static final ModConfigSpec.BooleanValue ALLOW_TERRAIN_DAMAGE;
     public static final ModConfigSpec.IntValue PER_TICK_EDIT_BUDGET;
+    public static final ModConfigSpec.BooleanValue DOWNPOUR_EXTINGUISHES_CAMPFIRES;
 
     public static final ModConfigSpec.IntValue STRIKE_TELEGRAPH_TICKS;
     public static final ModConfigSpec.BooleanValue VIOLENT_PEAK_BLOCKS_SLEEP;
+    public static final ModConfigSpec.BooleanValue BLIZZARD_FREEZING_ENABLED;
 
     public static final ModConfigSpec SPEC;
 
@@ -57,6 +59,9 @@ public final class GameplayConfig {
         PER_TICK_EDIT_BUDGET = BUILDER
                 .comment("Maximum weather-driven block edits allowed per server tick to protect MSPT.")
                 .defineInRange("perTickEditBudget", 24, 1, 256);
+        DOWNPOUR_EXTINGUISHES_CAMPFIRES = BUILDER
+                .comment("Extinguish exposed unroofed normal campfires during heavy rain (Beehives & Soul Campfires stay safe).")
+                .define("downpourExtinguishesCampfires", true);
         BUILDER.pop();
 
         BUILDER.comment("Survival fairness and counterplay rules.")
@@ -67,6 +72,9 @@ public final class GameplayConfig {
         VIOLENT_PEAK_BLOCKS_SLEEP = BUILDER
                 .comment("Prevent skipping violent storm peaks with beds (respawn point still updates).")
                 .define("violentPeakBlocksSleep", true);
+        BLIZZARD_FREEZING_ENABLED = BUILDER
+                .comment("Apply outdoor freezing buildup during Whiteout Blizzards (warmed by lava, fire, campfires & leather).")
+                .define("blizzardFreezingEnabled", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();
