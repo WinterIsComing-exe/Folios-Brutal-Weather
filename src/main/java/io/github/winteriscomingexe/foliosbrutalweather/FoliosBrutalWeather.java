@@ -5,6 +5,9 @@ import io.github.winteriscomingexe.foliosbrutalweather.core.ModConstants;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.command.FolioServerCommands;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.config.ClientVisualConfig;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.config.GameplayConfig;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.events.ShelterEvaluator;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.events.WeatherServerManager;
+import io.github.winteriscomingexe.foliosbrutalweather.platform.network.NetworkBridge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -12,10 +15,11 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 
 /**
- * Main NeoForge 1.21.1 bootstrap. Wires buses and configs only; zero weather logic lives here.
+ * Main NeoForge 1.21.1 bootstrap. Wires buses, configs, networking, and lifecycle hooks only.
  */
 @Mod(FoliosBrutalWeather.MODID)
 public class FoliosBrutalWeather {
@@ -23,16 +27,28 @@ public class FoliosBrutalWeather {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public FoliosBrutalWeather(IEventBus modEventBus, ModContainer modContainer) {
-        // Explicit SERVER + CLIENT split (never COMMON) so multiplayer rules always sync cleanly.
         modContainer.registerConfig(ModConfig.Type.SERVER, GameplayConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientVisualConfig.SPEC);
 
-        // Explicit listener registration avoids annotation-bus drift across 21.1.x patch releases.
+        // Mod event bus
         modEventBus.addListener(this::onCommonSetup);
         modEventBus.addListener(this::onConfigLoading);
         modEventBus.addListener(this::onConfigReloading);
+        modEventBus.addListener(NetworkBridge::onRegisterPayloads);
 
+        // Game event bus
         NeoForge.EVENT_BUS.addListener(FolioServerCommands::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(WeatherServerManager::onLevelTickPost);
+        NeoForge.EVENT_BUS.addListener(WeatherServerManager::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(WeatherServerManager::onPlayerRespawn);
+        NeoForge.EVENT_BUS.addListener(WeatherServerManager::onPlayerChangedDimension);
+        NeoForge.EVENT_BUS.addListener(WeatherServerManager::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(WeatherServerManager::onCanPlayerSleep);
+        NeoForge.EVENT_BUS.addListener(WeatherServerManager::onServerStopped);
+
+        NeoForge.EVENT_BUS.addListener(ShelterEvaluator::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(ShelterEvaluator::onBlockPlace);
+        NeoForge.EVENT_BUS.addListener(ShelterEvaluator::onPlayerLogout);
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
@@ -51,7 +67,8 @@ public class FoliosBrutalWeather {
     private void onConfigReloading(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == GameplayConfig.SPEC) {
             GameplayConfig.validateAndLog();
-            LOGGER.info("Reloaded server gameplay configuration for {}", MODID);
+            WeatherServerManager.onConfigReloaded(ServerLifecycleHooks.getCurrentServer());
+            LOGGER.info("Reloaded and resynced server gameplay configuration for {}", MODID);
         } else if (event.getConfig().getSpec() == ClientVisualConfig.SPEC) {
             ClientVisualConfig.validateAndLog();
             LOGGER.info("Reloaded client visual configuration for {}", MODID);

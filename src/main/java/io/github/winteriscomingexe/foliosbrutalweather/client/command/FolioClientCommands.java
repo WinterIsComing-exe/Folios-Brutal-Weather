@@ -1,9 +1,12 @@
 package io.github.winteriscomingexe.foliosbrutalweather.client.command;
 
 import com.mojang.brigadier.Command;
+import io.github.winteriscomingexe.foliosbrutalweather.client.state.ClientWeatherState;
+import io.github.winteriscomingexe.foliosbrutalweather.core.ModConstants;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.config.ClientVisualConfig;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
 /**
@@ -27,6 +30,34 @@ public final class FolioClientCommands {
                             ), false);
                             return Command.SINGLE_SUCCESS;
                         })
+                        .then(Commands.literal("hud")
+                                .executes(ctx -> {
+                                    boolean shown = ClientWeatherState.toggleHud();
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "[FBW Client] Telemetry HUD " + (shown ? "ON" : "OFF")
+                                    ), false);
+                                    return Command.SINGLE_SUCCESS;
+                                }))
+                        .then(Commands.literal("diag")
+                                .executes(ctx -> {
+                                    boolean hasIris = ModList.get().isLoaded("iris");
+                                    boolean hasSodium = ModList.get().isLoaded("sodium");
+                                    boolean hasDh = ModList.get().isLoaded("distanthorizons");
+                                    boolean hasSoundPhys = ModList.get().isLoaded("sound_physics_remastered");
+                                    boolean hasParticleRain = ModList.get().isLoaded("particlerain");
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "[FBW Diag] v" + ModConstants.MOD_VERSION
+                                                    + " | preset=" + ClientVisualConfig.QUALITY_PRESET.get()
+                                                    + " | cores=" + ClientWeatherState.activeCoreCount()
+                                                    + " | shelter=" + ClientWeatherState.localShelter().name()
+                                                    + " | compat=[iris=" + hasIris
+                                                    + ", sodium=" + hasSodium
+                                                    + ", dh=" + hasDh
+                                                    + ", soundPhys=" + hasSoundPhys
+                                                    + ", particleRain=" + hasParticleRain + "]"
+                                    ), false);
+                                    return Command.SINGLE_SUCCESS;
+                                }))
         );
     }
 }
