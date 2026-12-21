@@ -43,7 +43,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-disabled: ${{ inputs.clear_cache == true }}
 
@@ -74,7 +74,7 @@ jobs:
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Upload Playable JAR
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: FoliosBrutalWeather-${{ steps.pack.outputs.mod_ver }}+${{ steps.pack.outputs.short_sha }}
           path: dist/*.jar
