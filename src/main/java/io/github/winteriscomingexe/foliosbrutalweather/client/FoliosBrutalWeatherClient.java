@@ -8,7 +8,6 @@ import io.github.winteriscomingexe.foliosbrutalweather.client.debug.WeatherHudOv
 import io.github.winteriscomingexe.foliosbrutalweather.client.audio.StormAudioEngine;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere.BrutalClientEffects;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere.SkyFogModifier;
-import io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere.StormVeilRenderer;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.lightning.BoltPool;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.lightning.LightningRenderer;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.screen.FlashController;
@@ -77,7 +76,6 @@ public class FoliosBrutalWeatherClient {
             MediumTimeController.tick(ClientWeatherState.currentTarget(), mc.level.getGameTime());
             FlashController.tickDecay(1.0f);
             StormAudioEngine.tick(mc);
-            StormVeilRenderer.tickClientParticles(mc);
             BrutalClientEffects.tick(mc);
         }
     }

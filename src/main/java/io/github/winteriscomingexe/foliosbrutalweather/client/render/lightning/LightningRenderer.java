@@ -190,7 +190,7 @@ public final class LightningRenderer {
             float x1, float y1, float z1, float x2, float y2, float z2,
             float r, float g, float b, float a, float width
     ) {
-        consumer.vertex(pose, x1, y1, z1).color(r, g, b, a).normal(pose, 0.0f, 1.0f, 0.0f).endVertex();
-        consumer.vertex(pose, x2, y2, z2).color(r, g, b, a).normal(pose, 0.0f, 1.0f, 0.0f).endVertex();
+        consumer.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setNormal(pose, 0.0f, 1.0f, 0.0f);
+        consumer.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setNormal(pose, 0.0f, 1.0f, 0.0f);
     }
 }

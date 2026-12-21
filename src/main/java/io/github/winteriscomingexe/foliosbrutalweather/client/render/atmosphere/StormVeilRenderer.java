@@ -68,6 +68,6 @@ public final class StormVeilRenderer {
             float x, float y, float z,
             float r, float g, float b, float a
     ) {
-        vertices.vertex(pose, x, y, z).color(r, g, b, a).endVertex();
+        vertices.addVertex(pose, x, y, z).setColor(r, g, b, a);
     }
 }
