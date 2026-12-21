@@ -1,0 +1,58 @@
+name: Dedicated Server Smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Minecraft EULA for ephemeral CI server
+        run: |
+          mkdir -p run/server
+          printf 'eula=true\n' > run/server/eula.txt
+
+      - name: Start dedicated server and verify readiness
+        run: |
+          set +e
+          timeout 240s ./gradlew runServer --no-daemon --stacktrace 2>&1 | tee server-smoke.log
+          server_status=${PIPESTATUS[0]}
+          if grep -Fq 'Done (' server-smoke.log; then
+            echo 'Dedicated server reached the ready state.'
+            exit 0
+          fi
+          echo "Dedicated server did not become ready (exit ${server_status})."
+          exit 1
+
+      - name: Upload startup log
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: dedicated-server-smoke-log
+          path: server-smoke.log
+          if-no-files-found: ignore
+          retention-days: 7

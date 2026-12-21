@@ -29,6 +29,10 @@ public final class LightningRenderer {
         BoltPool.spawnTelegraph(payload.x(), payload.y(), payload.z(), payload.leadTicks(), rgb);
     }
 
+    public static void handleTelegraph(StrikePayloads.StrikeTelegraphPayload payload) {
+        onTelegraph(payload);
+    }
+
     public static void onImpact(StrikePayloads.StrikeImpactPayload payload) {
         Minecraft mc = Minecraft.getInstance();
         int core = payload.rodRedirected() ? 0xB8F4FF : 0xF4F7FF;
@@ -48,6 +52,15 @@ public final class LightningRenderer {
         }
     }
 
+    public static void handleImpact(StrikePayloads.StrikeImpactPayload payload) {
+        onImpact(payload);
+    }
+
+    public static void reset() {
+        BoltPool.reset();
+        FlashController.reset();
+    }
+
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
@@ -65,12 +78,17 @@ public final class LightningRenderer {
         renderGlowDiscs(buffers, poseStack.last(), camera);
 
         CoreSample sample = ClientWeatherState.currentTarget();
-        if (sample.hasActiveStorm() && !sample.inEye()) {
+        if (sample.hasActiveStorm() && !sample.inEye()
+                && mc.player != null && mc.player.getY() >= mc.level.getSeaLevel() - 24.0) {
             StormVeilRenderer.render(poseStack, buffers, sample.dominantWeather(),
                     (float) ClientWeatherState.smoothIntensity(), mc.level.getGameTime());
         }
         buffers.endBatch();
         poseStack.popPose();
+    }
+
+    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        render(event);
     }
 
     private static void renderBolts(MultiBufferSource buffers, PoseStack.Pose pose, Vec3 camera, boolean safe) {

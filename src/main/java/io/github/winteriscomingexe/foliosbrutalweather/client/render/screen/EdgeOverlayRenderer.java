@@ -31,8 +31,10 @@ public final class EdgeOverlayRenderer {
 
         float indoorFade = ClientWeatherState.localShelter().isDeepIndoor() ? 0.12f
                 : (ClientWeatherState.localShelter().isDryFromVerticalRain() ? 0.35f : 1.0f);
+        float screenFade = mc.screen == null ? 1.0f : 0.25f;
         float alpha = AtmospherePalette.clampOverlayAlpha(
-                (float) (pal.maxEdgeAlpha() * intensity * indoorFade * userScale * (sample.inEye() ? 0.25 : 1.0))
+                (float) (pal.maxEdgeAlpha() * intensity * indoorFade * userScale * screenFade
+                        * (sample.inEye() ? 0.25 : 1.0))
         );
         if (alpha <= 0.005f) return;
 

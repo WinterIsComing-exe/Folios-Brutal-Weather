@@ -157,7 +157,7 @@ public final class LightningServerEngine {
         // Initial rod preview so the ground spark warning shows on the rod if one already guards the area.
         BlockPos initial = findNearestRod(level, BlockPos.containing(x, y, z)).orElse(BlockPos.containing(x, y, z));
         double tx = initial.getX() + 0.5;
-        double ty = initial.getY();
+        double ty = initial.getY() + 1.0;
         double tz = initial.getZ() + 0.5;
 
         PENDING.add(new PendingStrike(

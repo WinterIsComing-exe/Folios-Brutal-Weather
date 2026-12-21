@@ -39,10 +39,20 @@
   "foliosbrutalweather.configuration.strikeTelegraphTicks": "Lightning Strike Warning Ticks",
   "foliosbrutalweather.configuration.blizzardFreezingEnabled": "Blizzard Freezing",
   "foliosbrutalweather.configuration.downpourExtinguishesCampfires": "Downpour Extinguishes Exposed Campfires",
+  "foliosbrutalweather.configuration.hailGlassShattering": "Hail Shatters Thin Glass",
+  "foliosbrutalweather.configuration.maxHailPanesPerStorm": "Maximum Hail-Broken Panes per Storm",
+  "foliosbrutalweather.configuration.ashfallEmberFires": "Ashfall Ember Ignitions",
+  "foliosbrutalweather.configuration.maxEmberFiresPerCore": "Maximum Ember Fires per Core",
+  "foliosbrutalweather.configuration.acidTargetsAnimals": "Acid Squalls Affect Animals",
+  "foliosbrutalweather.configuration.acidArmorWear": "Acid Squalls Wear Armor",
 
   "foliosbrutalweather.configuration.audio": "Audio",
   "foliosbrutalweather.configuration.audio.tooltip": "Local volume controls for weather soundscapes.",
   "foliosbrutalweather.configuration.weatherVolume": "Weather Volume",
 
-  "message.foliosbrutalweather.sleep_blocked": "The storm outside is too violent to sleep — your spawn point has been set."
+  "message.foliosbrutalweather.sleep_blocked": "The storm outside is too violent to sleep — your spawn point has been set.",
+  "death.attack.foliosbrutalweather.acid_rain": "%1$s was dissolved by the acid rain",
+  "death.attack.foliosbrutalweather.hailstone": "%1$s was crushed by a hailstone",
+  "death.attack.foliosbrutalweather.ash_choke": "%1$s suffocated in volcanic ash",
+  "death.attack.foliosbrutalweather.ion_arc": "%1$s was struck by an ion arc"
 }

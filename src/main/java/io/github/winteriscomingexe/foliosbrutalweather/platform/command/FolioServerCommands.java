@@ -83,7 +83,10 @@ public final class FolioServerCommands {
                                 .requires(src -> src.hasPermission(2))
                                 .then(Commands.argument("phase", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(PHASE_IDS, b))
-                                        .executes(ctx -> setPhase(ctx.getSource(), StringArgumentType.getString(ctx, "phase")))))
+                                        .executes(ctx -> setPhase(ctx.getSource(), StringArgumentType.getString(ctx, "phase"))))
+                                .then(Commands.literal("auto")
+                                        .requires(src -> src.hasPermission(2))
+                                        .executes(ctx -> setAutoPhase(ctx.getSource()))))
                         .then(Commands.literal("anomaly")
                                 .requires(src -> src.hasPermission(2))
                                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(-1.0, 1.0))
@@ -170,6 +173,7 @@ public final class FolioServerCommands {
             src.sendFailure(Component.literal("[FBW] Invalid phase: " + phaseArg));
             return 0;
         }
+
         ServerLevel level = src.getServer().overworld();
         WeatherSavedData data = WeatherSavedData.get(level);
         Vec3 pos = src.getPosition();
@@ -184,6 +188,24 @@ public final class FolioServerCommands {
         NetworkBridge.broadcastCoreUpsert(level, now, updated);
         data.flushDirtyFlag();
         src.sendSuccess(() -> Component.literal("[FBW] Core #" + updated.coreId() + " -> phase " + opt.get().id()), true);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setAutoPhase(CommandSourceStack src) {
+        ServerLevel level = src.getServer().overworld();
+        WeatherSavedData data = WeatherSavedData.get(level);
+        Vec3 pos = src.getPosition();
+        long now = level.getGameTime();
+        StormCore nearest = data.state().findNearestCore(pos.x, pos.z, now);
+        if (nearest == null) {
+            src.sendFailure(Component.literal("[FBW] No active storm cores."));
+            return 0;
+        }
+        StormCore updated = nearest.withAutoPhase();
+        data.state().replaceNearestCore(pos.x, pos.z, now, updated);
+        NetworkBridge.broadcastCoreUpsert(level, now, updated);
+        data.flushDirtyFlag();
+        src.sendSuccess(() -> Component.literal("[FBW] Core #" + updated.coreId() + " restored to automatic phase."), true);
         return Command.SINGLE_SUCCESS;
     }
 

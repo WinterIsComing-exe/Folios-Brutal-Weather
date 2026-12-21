@@ -3,12 +3,12 @@ package io.github.winteriscomingexe.foliosbrutalweather.client.render.atmosphere
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.winteriscomingexe.foliosbrutalweather.client.render.WeatherRenderRouter;
+import io.github.winteriscomingexe.foliosbrutalweather.client.render.StormRenderTypes;
 import io.github.winteriscomingexe.foliosbrutalweather.core.definition.WeatherId;
 import io.github.winteriscomingexe.foliosbrutalweather.core.visual.AtmospherePalette;
 import io.github.winteriscomingexe.foliosbrutalweather.platform.config.ClientVisualConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 
 /**
  * Camera-centered, low-poly volumetric storm veil. Kept in the lightning batch so its
@@ -39,7 +39,7 @@ public final class StormVeilRenderer {
         float g = ((rgb >> 8) & 255) / 255.0f;
         float b = (rgb & 255) / 255.0f;
         float wobble = (float) Math.sin(gameTick * 0.012) * 2.0f;
-        VertexConsumer vertices = buffer.getBuffer(RenderType.debugQuads());
+        VertexConsumer vertices = buffer.getBuffer(StormRenderTypes.STORM_TRANSLUCENT);
         PoseStack.Pose pose = poseStack.last();
         float radius = 72.0f;
         float height = 34.0f + wobble;

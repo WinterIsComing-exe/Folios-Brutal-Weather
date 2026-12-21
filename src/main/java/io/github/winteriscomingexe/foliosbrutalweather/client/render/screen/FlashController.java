@@ -62,7 +62,8 @@ public final class FlashController {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
-        float alpha = Math.min(MAX_HUD_ALPHA, intensity * MAX_HUD_ALPHA);
+        float screenFade = mc.screen == null ? 1.0f : 0.25f;
+        float alpha = Math.min(MAX_HUD_ALPHA, intensity * MAX_HUD_ALPHA) * screenFade;
         int argb = ((int) (alpha * 255.0f) << 24) | colorRgb;
         graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), argb);
     }

@@ -167,6 +167,16 @@ public record StormCore(
         );
     }
 
+    public StormCore withAutoPhase() {
+        return new StormCore(
+                coreId, weatherId, seed, signatureMoment,
+                originX, originZ, velX, velZ, birthTick, lifetimeTicks,
+                coreRadius, falloffRadius, headingAngle, ellipseRatio,
+                hasEye, eyeRatio, -1, anomalyOverride,
+                frozen, frozenTick, baseIntensity, fastClearStartTick
+        );
+    }
+
     public StormCore withAnomalyOverride(double override) {
         double clamped = override < 0.0 ? -1.0 : WeatherPhase.clamp01(override);
         return new StormCore(

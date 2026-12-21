@@ -1,6 +1,7 @@
 package io.github.winteriscomingexe.foliosbrutalweather.client.state;
 
 import io.github.winteriscomingexe.foliosbrutalweather.core.definition.WeatherId;
+import io.github.winteriscomingexe.foliosbrutalweather.core.hazard.MaterialStability;
 import io.github.winteriscomingexe.foliosbrutalweather.core.state.CoreSample;
 
 /**
@@ -46,12 +47,23 @@ public final class MediumTimeController {
             return;
         }
 
-        // Organic short sky-suspension pulses during Rupture peak!
+        if (sample.hasActiveStorm() && sample.dominantWeather() == WeatherId.HAILSTORM
+                && sample.anomalyFactor() >= 0.65) {
+            if (MaterialStability.isHailSuspendedPhase(gameTick, true)) {
+                scale = approach(scale, 0.02, 0.38);
+                return;
+            }
+            long cycle = Math.floorMod(gameTick, 96L);
+            if (cycle >= 82L) {
+                scale = approach(scale, 2.35, 0.50);
+                return;
+            }
+        }
+
         if (sample.hasActiveStorm()
                 && sample.anomalyFactor() >= 0.72
                 && cooldownTicks == 0
                 && (sample.dominantWeather() == WeatherId.ION_STORM
-                || sample.dominantWeather() == WeatherId.HAILSTORM
                 || sample.dominantWeather() == WeatherId.SUPERCELL_TEMPEST)) {
             if (sample.signatureMoment() && (gameTick % 140L == 0L)) {
                 freezeHoldTicks = sample.dominantWeather() == WeatherId.ION_STORM ? 80 : 48;

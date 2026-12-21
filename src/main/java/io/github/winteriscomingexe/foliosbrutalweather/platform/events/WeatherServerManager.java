@@ -112,6 +112,9 @@ public final class WeatherServerManager {
     }
 
     private static void manageClusterSpawns(ServerLevel level, DimensionWeatherState state, long gameTick) {
+        if (gameTick < state.getNextNaturalSpawnTick()) {
+            return;
+        }
         int maxPerCluster = GameplayConfig.MAX_CORES_PER_CLUSTER.get();
         List<List<ServerPlayer>> clusters = buildClusters(level.players());
         for (List<ServerPlayer> cluster : clusters) {
@@ -145,7 +148,9 @@ public final class WeatherServerManager {
             double heading = rng.nextDouble() * Math.PI * 2.0;
             double spawnDist = next.defaultFalloffRadius() + 260.0 + rng.nextDouble() * 200.0;
             StormCore spawned = state.spawnCoreUpwind(next, avgX, avgZ, spawnDist, heading, gameTick, null);
+            state.setNextNaturalSpawnTick(gameTick + 1200L);
             NetworkBridge.broadcastCoreUpsert(level, gameTick, spawned);
+            return;
         }
     }
 

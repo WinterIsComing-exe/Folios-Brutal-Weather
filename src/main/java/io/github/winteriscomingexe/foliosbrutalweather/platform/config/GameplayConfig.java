@@ -21,10 +21,16 @@ public final class GameplayConfig {
     public static final ModConfigSpec.BooleanValue ALLOW_TERRAIN_DAMAGE;
     public static final ModConfigSpec.IntValue PER_TICK_EDIT_BUDGET;
     public static final ModConfigSpec.BooleanValue DOWNPOUR_EXTINGUISHES_CAMPFIRES;
+    public static final ModConfigSpec.BooleanValue HAIL_GLASS_SHATTERING;
+    public static final ModConfigSpec.IntValue MAX_HAIL_PANES_PER_STORM;
+    public static final ModConfigSpec.BooleanValue ASHFALL_EMBER_FIRES;
+    public static final ModConfigSpec.IntValue MAX_EMBER_FIRES_PER_CORE;
 
     public static final ModConfigSpec.IntValue STRIKE_TELEGRAPH_TICKS;
     public static final ModConfigSpec.BooleanValue VIOLENT_PEAK_BLOCKS_SLEEP;
     public static final ModConfigSpec.BooleanValue BLIZZARD_FREEZING_ENABLED;
+    public static final ModConfigSpec.BooleanValue ACID_TARGETS_ANIMALS;
+    public static final ModConfigSpec.BooleanValue ACID_ARMOR_WEAR;
 
     public static final ModConfigSpec SPEC;
 
@@ -62,6 +68,18 @@ public final class GameplayConfig {
         DOWNPOUR_EXTINGUISHES_CAMPFIRES = BUILDER
                 .comment("Extinguish exposed unroofed normal campfires during heavy rain (Beehives & Soul Campfires stay safe).")
                 .define("downpourExtinguishesCampfires", true);
+        HAIL_GLASS_SHATTERING = BUILDER
+                .comment("Allow Hailstorms to sparsely shatter exposed thin glass panes (c:glass_panes).")
+                .define("hailGlassShattering", true);
+        MAX_HAIL_PANES_PER_STORM = BUILDER
+                .comment("Maximum thin glass panes a single Hailstorm core may shatter (prevents greenhouse wipeouts).")
+                .defineInRange("maxHailPanesPerStorm", 4, 0, 32);
+        ASHFALL_EMBER_FIRES = BUILDER
+                .comment("Allow Ashfall embers to ignite exposed flammable tops (always respects doFireTick).")
+                .define("ashfallEmberFires", true);
+        MAX_EMBER_FIRES_PER_CORE = BUILDER
+                .comment("Maximum ember ignitions per Ashfall core (prevents wildfire lag cascades).")
+                .defineInRange("maxEmberFiresPerCore", 5, 0, 24);
         BUILDER.pop();
 
         BUILDER.comment("Survival fairness and counterplay rules.")
@@ -75,6 +93,12 @@ public final class GameplayConfig {
         BLIZZARD_FREEZING_ENABLED = BUILDER
                 .comment("Apply outdoor freezing buildup during Whiteout Blizzards (warmed by lava, fire, campfires & leather).")
                 .define("blizzardFreezingEnabled", true);
+        ACID_TARGETS_ANIMALS = BUILDER
+                .comment("Allow Acid Squalls to hurt unroofed farm animals (roofed barns are always safe).")
+                .define("acidTargetsAnimals", true);
+        ACID_ARMOR_WEAR = BUILDER
+                .comment("Allow Acid Squalls to gently wear worn non-Netherite armor down to a safe 5% floor.")
+                .define("acidArmorWear", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();

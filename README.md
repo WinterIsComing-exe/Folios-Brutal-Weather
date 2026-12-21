@@ -1,25 +1,33 @@
+# Folio's Brutal Weather
 
-Installation information
-=======
+Folio's Brutal Weather is a NeoForge mod for Minecraft 1.21.1 that adds a server-authoritative, escalating weather simulation with five signature storms: Hailstorm, Sandstorm/Haboob, Acid Squall, Ashfall/Ember, and Ion Storm.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+## Requirements
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+- Minecraft 1.21.1
+- NeoForge 21.1.72 or newer in the 21.1 line
+- Java 21
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+Install the mod JAR on both the client and server. Server gameplay settings are stored per world; visual, audio, and accessibility settings are client-side.
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+## Features
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+- Storm cores move into active player clusters and advance through forecastable phases.
+- Shelter, armor, shields, player grace periods, and terrain-stability rules provide hazard counterplay.
+- Destructive block edits are queued and budgeted per server tick.
+- Client-only atmosphere, compass/clock disruption, lightning rendering, and sound effects do not mutate inventory data or server block states.
+- `/fbw` provides operator controls; `/fbwclient` exposes local diagnostics and rendering options.
+
+## Configuration and safety
+
+Gameplay options are in `serverconfig/foliosbrutalweather-server.toml`; client comfort and rendering options are in `foliosbrutalweather-client.toml`. Terrain damage, hail glass breakage, ember ignition, animal acid damage, armor wear, flashes, and camera effects are configurable. Terrain edits respect the configured per-tick budget and `doFireTick`.
+
+For release validation and a dedicated-server startup checklist, see [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md).
+
+## Development
+
+The project targets Java 21 and uses JUnit 5 for headless core-rule tests. GitHub Actions build and verify changes; use the repository's Gradle wrapper for local development.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

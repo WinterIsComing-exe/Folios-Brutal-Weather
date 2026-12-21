@@ -109,15 +109,26 @@ public final class VanillaOverhaulServerHandler {
             BlockPos pos = new BlockPos(x, topY, z);
             BlockState bs = level.getBlockState(pos);
 
-            // Risk/Reward payoff: heavy downpour hydrates exposed farmland & nudges crop growth slightly.
-            if (bs.getBlock() instanceof FarmBlock && bs.getValue(FarmBlock.MOISTURE) < 7) {
-                level.setBlock(pos, bs.setValue(FarmBlock.MOISTURE, 7), 2);
-                continue;
+            BlockPos cropPos = bs.getBlock() instanceof CropBlock
+                    ? pos : (level.getBlockState(pos.above()).getBlock() instanceof CropBlock ? pos.above() : null);
+            BlockPos farmlandPos = cropPos != null ? cropPos.below()
+                    : (bs.getBlock() instanceof FarmBlock ? pos : null);
+            if (farmlandPos != null) {
+                BlockState farmland = level.getBlockState(farmlandPos);
+                if (farmland.getBlock() instanceof FarmBlock
+                        && farmland.getValue(FarmBlock.MOISTURE) < 7) {
+                    level.setBlock(farmlandPos, farmland.setValue(FarmBlock.MOISTURE, 7), 2);
+                }
             }
-            if (bs.getBlock() instanceof CropBlock crop && !crop.isMaxAge(bs) && rng.nextDouble() < 0.08 * intensity) {
-                int age = bs.getValue(CropBlock.AGE);
-                if (age < crop.getMaxAge()) {
-                    level.setBlock(pos, bs.setValue(CropBlock.AGE, age + 1), 2);
+            if (cropPos != null) {
+                BlockState cropState = level.getBlockState(cropPos);
+                if (cropState.getBlock() instanceof CropBlock crop
+                        && !crop.isMaxAge(cropState)
+                        && rng.nextDouble() < 0.08 * intensity) {
+                    int age = cropState.getValue(CropBlock.AGE);
+                    if (age < crop.getMaxAge()) {
+                        level.setBlock(cropPos, cropState.setValue(CropBlock.AGE, age + 1), 2);
+                    }
                 }
                 continue;
             }

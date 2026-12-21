@@ -66,6 +66,8 @@ public final class WeatherSavedData extends SavedData {
             int tier = tag.getInt("currentTier");
             int stormsSinceRelief = tag.getInt("stormsSinceLastRelief");
             long nextCoreId = tag.contains("nextCoreId", Tag.TAG_LONG) ? tag.getLong("nextCoreId") : 1L;
+            long nextNaturalSpawnTick = tag.contains("nextNaturalSpawnTick", Tag.TAG_LONG)
+                    ? tag.getLong("nextNaturalSpawnTick") : 0L;
             long rngSeed = tag.contains("rngSeed", Tag.TAG_LONG) ? tag.getLong("rngSeed") : 0x5F3759DF1234L;
             boolean lastRain = tag.getBoolean("lastVanillaMirrorRain");
             boolean lastThunder = tag.getBoolean("lastVanillaMirrorThunder");
@@ -91,7 +93,8 @@ public final class WeatherSavedData extends SavedData {
                 }
             }
 
-            state.restore(activeTicks, calmRemaining, tier, stormsSinceRelief, nextCoreId, rngSeed,
+            state.restore(activeTicks, calmRemaining, tier, stormsSinceRelief, nextCoreId,
+                    nextNaturalSpawnTick, rngSeed,
                     lastRain, lastThunder, cores, forecast);
         } catch (Exception ex) {
             FoliosBrutalWeather.LOGGER.error(
@@ -110,6 +113,7 @@ public final class WeatherSavedData extends SavedData {
         tag.putInt("currentTier", state.getCurrentTier());
         tag.putInt("stormsSinceLastRelief", state.getStormsSinceLastRelief());
         tag.putLong("nextCoreId", state.getNextCoreId());
+        tag.putLong("nextNaturalSpawnTick", state.getNextNaturalSpawnTick());
         tag.putLong("rngSeed", state.getRngSeed());
         tag.putBoolean("lastVanillaMirrorRain", state.getLastVanillaMirrorRain());
         tag.putBoolean("lastVanillaMirrorThunder", state.getLastVanillaMirrorThunder());
